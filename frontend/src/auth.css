@@ -1,0 +1,66 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap");
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, sans-serif; color: #0b1f3a; background: #fff; }
+a { color: #20858c; text-decoration: none; }
+
+.nav { display: flex; align-items: center; gap: 28px; padding: 10px 34px; font-size: 14px; font-weight: 600; }
+.nav a { color: #475569; }
+.brand, .logo { display: flex; align-items: center; gap: 12px; }
+.brand { font-size: 16px; }
+.brand small { display: block; font-size: 9px; }
+.nav .list { margin-left: auto; border: 1px solid #e2e8f0; padding: 9px 16px; border-radius: 4px; }
+.nav .solid { background: #20858c; color: #fff; padding: 14px 22px; border-radius: 4px; }
+.nav a:last-child { margin-left: auto; }
+
+.card { display: grid; grid-template-columns: 1fr 1fr; max-width: 1240px; min-height: 755px; margin: 80px auto; border: 1px solid #e8edf0; border-radius: 8px; overflow: hidden; }
+aside { display: flex; flex-direction: column; justify-content: space-between; padding: 45px; color: #fff; background: linear-gradient(rgba(5,30,32,.6), rgba(5,30,32,.75)), url("/hero.jpg") center / cover, #10302f; }
+aside h2 { font-size: 32px; line-height: 1.2; margin: 12px 0; }
+aside p { line-height: 1.55; }
+.logo { font-size: 18px; }
+.tag { color: #f2b155; font-weight: 700; font-size: 14px; margin: 0; }
+.chips { display: flex; gap: 10px; }
+.chips span { padding: 8px 12px; border-radius: 20px; background: rgba(255,255,255,.1); font-size: 12px; }
+
+section { display: flex; flex-direction: column; justify-content: center; padding: 45px; }
+h1 { font-size: 32px; margin: 0; }
+.muted { color: #718795; margin-bottom: 30px; }
+.field { display: block; font-size: 14px; font-weight: 600; margin-bottom: 24px; }
+.field input { display: block; width: 100%; margin-top: 10px; padding: 16px; font: 400 16px Inter, sans-serif; border: 1px solid #dfe9ec; border-radius: 4px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.password { position: relative; }
+.password button { position: absolute; right: 14px; top: 43px; border: 0; background: none; color: #20858c; cursor: pointer; }
+input[type="checkbox"] { accent-color: #20858c; }
+.between { display: flex; justify-content: space-between; font-size: 14px; }
+.terms { display: block; font-size: 14px; line-height: 1.55; }
+.primary { width: 100%; margin-top: 28px; padding: 18px; border: 0; border-radius: 4px; background: #20858c; color: #fff; font: 600 17px Inter, sans-serif; cursor: pointer; }
+.switch { text-align: center; font-size: 14px; margin-top: 32px; }
+.switch a { color: #0b1f3a; font-weight: 700; }
+.error { color: #b42318; font-size: 14px; }
+
+@media (max-width: 800px) {
+  .card { grid-template-columns: 1fr; margin: 16px; }
+  .nav { flex-wrap: wrap; gap: 16px; padding: 12px 16px; }
+  section, aside { padding: 24px; }
+  .two { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 801px) and (max-height: 900px) {
+  .nav { padding: 6px 24px; }
+  .nav .solid { padding: 8px 18px; }
+  .card { min-height: 0; margin: 12px auto; max-width: 1050px; }
+  section, aside { padding: 22px 32px; }
+  h1, aside h2 { font-size: 24px; }
+  .muted { margin: 6px 0 14px; }
+  .field { margin-bottom: 10px; font-size: 13px; }
+  .field input { margin-top: 4px; padding: 8px 12px; font-size: 14px; }
+  .password button { top: 27px; }
+  .terms { font-size: 12px; }
+  .primary { margin-top: 12px; padding: 11px; font-size: 15px; }
+  .switch { margin: 12px 0 0; }
+  #root { display: flex; flex-direction: column; min-height: 100vh; }
+  .card { width: calc(100% - 32px); margin-top: auto; margin-bottom: auto; }
+}
+@media (min-width: 801px) {
+  .card { min-height: min(660px, calc(100vh - 100px)); }
+}
