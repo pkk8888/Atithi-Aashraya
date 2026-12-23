@@ -1,10 +1,11 @@
 from django.contrib.auth import authenticate
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
-from .models import User, Hotel
+from .models import User, Hotel, HotelRequest
 
 
 class RegisterSerializer(serializers.ModelSerializer):
+    id = serializers.IntegerField(source="pk", read_only=True)
     password = serializers.CharField(write_only=True, min_length=8)
     confirm_password = serializers.CharField(write_only=True)
 
@@ -39,7 +40,7 @@ class LoginSerializer(serializers.Serializer):
         return {
             "message": "Login successful.",
             "user": {
-                "id": user.id,
+                "id": user.pk,
                 "full_name": user.full_name,
                 "email": user.email,
                 "role": user.role,
@@ -51,6 +52,8 @@ class LoginSerializer(serializers.Serializer):
         }
 
 class ProfileSerializer(serializers.ModelSerializer):
+    id = serializers.IntegerField(source="pk", read_only=True)
+
     class Meta:
         model = User
         fields = ["id", "username", "full_name", "email", "phone_number", "role"]
@@ -59,6 +62,29 @@ class ProfileSerializer(serializers.ModelSerializer):
 class HotelSerializer(serializers.ModelSerializer):
     class Meta:
         model = Hotel
-        fields = ["id", "name", "city", "area", "address", "description",
-                  "cancellation_policy", "vat_percent", "service_charge_percent",
-                  "is_active"]
+        fields = ["hotel_id", "name", "hotel_type", "star_rating", "address",
+                  "city", "area", "phone", "email", "website", "description",
+                  "check_in_time", "check_out_time", "cancellation_policy",
+                  "registration_number", "pan_number", "vat_number", "status"]
+        read_only_fields = ["status"]
+
+
+class PublicHotelSerializer(HotelSerializer):
+    """Leaves out registration and tax numbers."""
+
+    class Meta(HotelSerializer.Meta):
+        fields = [f for f in HotelSerializer.Meta.fields
+                  if f not in ("registration_number", "pan_number", "vat_number")]
+
+
+class HotelRequestSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = HotelRequest
+        fields = ["request_id", "request_reference", "hotel_name", "hotel_type",
+                  "star_rating", "address", "city", "area", "phone", "email",
+                  "website", "description", "check_in_time", "check_out_time",
+                  "cancellation_policy", "owner_name", "owner_email", "owner_phone",
+                  "registration_number", "pan_number", "status", "rejection_reason",
+                  "submitted_at", "reviewed_at"]
+        read_only_fields = ["request_reference", "status", "rejection_reason",
+                            "submitted_at", "reviewed_at"]

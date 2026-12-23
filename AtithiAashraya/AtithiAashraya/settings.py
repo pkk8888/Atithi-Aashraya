@@ -144,3 +144,8 @@ REST_FRAMEWORK = {
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
 }
+
+SIMPLE_JWT = {"USER_ID_FIELD": "user_id"}
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
