@@ -1,4 +1,6 @@
 from django.contrib.auth import authenticate
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
 from .models import User, Hotel, HotelRequest
@@ -18,6 +20,12 @@ class RegisterSerializer(serializers.ModelSerializer):
         if data["password"] != data["confirm_password"]:
             raise serializers.ValidationError(
                 {"confirm_password": "Passwords do not match."})
+        try:
+            validate_password(data["password"], User(
+                username=data["email"], email=data["email"],
+                full_name=data["full_name"]))
+        except ValidationError as e:
+            raise serializers.ValidationError({"password": e.messages})
         return data
 
     def create(self, validated_data):
@@ -31,11 +39,11 @@ class LoginSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
 
     def validate(self, data):
-        user = authenticate(username=data["email"], password=data["password"])
-        if user is None:
+        account = User.objects.filter(email__iexact=data["email"]).first()
+        user = account and authenticate(username=account.username,
+                                        password=data["password"])
+        if not user:
             raise serializers.ValidationError("Invalid email or password.")
-        if not user.is_active:
-            raise serializers.ValidationError("This account is inactive.")
         refresh = RefreshToken.for_user(user)
         return {
             "message": "Login successful.",
@@ -50,6 +58,7 @@ class LoginSerializer(serializers.Serializer):
                 "refresh_token": str(refresh),
             },
         }
+
 
 class ProfileSerializer(serializers.ModelSerializer):
     id = serializers.IntegerField(source="pk", read_only=True)

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import api, { HOME, errorMessage, saveSession } from "./api";
 import "./auth.css";
 
 function Layout({ title, text, nav, heading, intro, children }) {
@@ -50,11 +51,21 @@ function Field({ label, ...props }) {
 
 export function Login() {
   const [show, setShow] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+  const message = useLocation().state?.message;
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.target));
-    console.log("login", data.email); // API call goes here
+    const { email, password, remember } = Object.fromEntries(new FormData(e.target));
+    setError("");
+    try {
+      const { data } = await api.post("/login/", { email, password });
+      saveSession(data, Boolean(remember));
+      navigate(HOME[data.user.role], { replace: true });
+    } catch (err) {
+      setError(errorMessage(err));
+    }
   }
 
   return (
@@ -77,6 +88,8 @@ export function Login() {
           <label><input type="checkbox" name="remember" /> Keep me signed in</label>
           <Link to="/login">Forgot password?</Link>
         </div>
+        {message && !error && <p role="status">{message}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
         <button className="primary">Login</button>
         <p className="switch">
           New to Atithi Aashraya? <Link to="/register">Create an account</Link>
@@ -88,13 +101,22 @@ export function Login() {
 
 export function Register() {
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.target));
-    if (data.password !== data.confirm) return setError("Passwords do not match.");
+    const form = e.target;
+    const data = Object.fromEntries(new FormData(form));
+    setSuccess("");
+    if (data.password !== data.confirm_password) return setError("Passwords do not match.");
     setError("");
-    console.log("register", data.email); // API call goes here
+    try {
+      await api.post("/register/", data);
+      form.reset();
+      setSuccess("Account registered successfully.");
+    } catch (err) {
+      setError(errorMessage(err));
+    }
   }
 
   return (
@@ -108,15 +130,20 @@ export function Register() {
       <form onSubmit={handleSubmit}>
         <Field label="Full name" name="full_name" placeholder="Pranisha KC" />
         <Field label="Email address" name="email" type="email" placeholder="you@example.com" />
-        <Field label="Phone number" name="phone" type="tel" placeholder="+977 98XX XXX XXX" />
+        <Field label="Phone number" name="phone_number" type="tel" placeholder="+977 98XX XXX XXX" />
         <div className="two">
           <Field label="Password" name="password" type="password" minLength={8} placeholder="Min. 8 characters" />
-          <Field label="Confirm password" name="confirm" type="password" placeholder="Repeat password" />
+          <Field label="Confirm password" name="confirm_password" type="password" placeholder="Repeat password" />
         </div>
         <label className="terms">
           <input type="checkbox" required /> I agree to the Atithi Aashraya terms of service and the hotel cancellation policy.
         </label>
         {error && <p className="error" role="alert">{error}</p>}
+        {success && (
+          <p role="status" style={{ color: "#067647" }}>
+            {success} <Link to="/login">Login now</Link>
+          </p>
+        )}
         <button className="primary">Register</button>
         <p className="switch">
           Already have an account? <Link to="/login">Login</Link>
