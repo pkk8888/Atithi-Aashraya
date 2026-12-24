@@ -3,7 +3,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 
 from .views import (register_view, login_view, profile_view, hotel_list,
                     hotel_create, request_create, request_list,
-                    request_approve, request_reject)
+                    request_approve, request_reject, request_documents)
 
 urlpatterns = [
     path("register/", register_view, name="register"),
@@ -15,5 +15,7 @@ urlpatterns = [
     path("requests/create/", request_create, name="request-create"),
     path("requests/<int:request_id>/approve/", request_approve, name="request-approve"),
     path("requests/<int:request_id>/reject/", request_reject, name="request-reject"),
+    path("requests/<int:request_id>/documents/", request_documents,
+         name="request-documents"),
     path("token/refresh/", TokenRefreshView.as_view(), name="token-refresh"),
 ]

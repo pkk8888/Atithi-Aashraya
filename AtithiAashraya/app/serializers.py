@@ -3,8 +3,8 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
-from .models import User, Hotel, HotelRequest
-
+from django.core.validators import FileExtensionValidator
+from .models import User, Hotel, HotelRequest, RequestDocument
 
 class RegisterSerializer(serializers.ModelSerializer):
     id = serializers.IntegerField(source="pk", read_only=True)
@@ -97,3 +97,20 @@ class HotelRequestSerializer(serializers.ModelSerializer):
                   "submitted_at", "reviewed_at"]
         read_only_fields = ["request_reference", "status", "rejection_reason",
                             "submitted_at", "reviewed_at"]
+
+        
+
+class RequestDocumentSerializer(serializers.ModelSerializer):
+    file = serializers.FileField(
+        source="file_path", write_only=True,
+        validators=[FileExtensionValidator(["pdf", "jpg", "jpeg", "png"])])
+    file_name = serializers.CharField(source="file_path.name", read_only=True)
+
+    class Meta:
+        model = RequestDocument
+        fields = ["request_document_id", "document_type", "file", "file_name"]
+
+    def validate_file(self, value):
+        if value.size > 5 * 1024 * 1024:
+            raise serializers.ValidationError("File must be 5 MB or smaller.")
+        return value

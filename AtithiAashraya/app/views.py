@@ -12,7 +12,7 @@ from .models import Hotel, HotelRequest, StaffProfile, User
 from .permissions import role_required
 from .serializers import (RegisterSerializer, LoginSerializer, ProfileSerializer,
                           HotelSerializer, PublicHotelSerializer,
-                          HotelRequestSerializer)
+                          HotelRequestSerializer, RequestDocumentSerializer)
 
 
 def error(message):
@@ -134,3 +134,27 @@ def request_reject(request, request_id):
     item.reviewed_at = timezone.now()
     item.save()
     return Response({"message": "Request rejected."})
+
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
+def request_documents(request, request_id):
+    item = get_object_or_404(HotelRequest, pk=request_id)
+    is_applicant = item.submitted_by_user == request.user
+    if not is_applicant and request.user.role != "PLATFORM_OWNER":
+        return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == "GET":
+        return Response(RequestDocumentSerializer(item.documents.all(), many=True).data)
+
+    if not is_applicant:
+        return Response({"detail": "Only the applicant can upload documents."},
+                        status=status.HTTP_403_FORBIDDEN)
+    if item.status != HotelRequest.Status.PENDING:
+        return error("This request has already been reviewed.")
+    serializer = RequestDocumentSerializer(data=request.data)
+    if serializer.is_valid():
+        serializer.save(request=item)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
